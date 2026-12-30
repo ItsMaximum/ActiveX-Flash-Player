@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 using static swfexe.WindowsApi;
@@ -13,6 +14,8 @@ namespace swfexe
         [STAThread]
         static void Main()
         {
+            // When the CPU is busy, other programs could otherwise delay frames by several milliseconds.
+            Process.GetCurrentProcess().PriorityClass = ProcessPriorityClass.High;
             RequestPreciseTimer();
             DisableWindowsScaling();
             Application.EnableVisualStyles();
