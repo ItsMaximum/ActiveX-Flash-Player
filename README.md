@@ -5,6 +5,7 @@ A Flash player for Windows that opens .swf files. It is a wrapper around the Fla
 - **Fullscreen scaling:** games can render at a lower or higher resolution than your monitor has, with smooth or pixel-perfect scaling.
 - **Exact window sizes:** games open at their original size, and you can type in a larger one.
 - **Shortcuts** to change the quality or switch between baked-in games.
+- **Even frame times:** a frame limiter starts frames at even intervals, without changing the speed of games.
 - **Baked-in games:** it can be built with a set of games inside a single exe.
 
 It is meant to be used with 64-bit Flash 11.5, which performs better than versions 11.7 and beyond. Games made for newer versions of Flash may not work with it.

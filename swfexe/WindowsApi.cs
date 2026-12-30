@@ -27,6 +27,9 @@ namespace swfexe
         public const int ProcessPowerThrottling = 4;
         public const uint PROCESS_POWER_THROTTLING_CURRENT_VERSION = 1, PROCESS_POWER_THROTTLING_IGNORE_TIMER_RESOLUTION = 0x4;
 
+        // Waiting and memory
+        public const uint WAIT_TIMEOUT = 0x102, PAGE_READWRITE = 4;
+
         [StructLayout(LayoutKind.Sequential)]
         public struct Rect
         {
@@ -116,6 +119,21 @@ namespace swfexe
 
         [DllImport("user32.dll", SetLastError = true)]
         public static extern bool SetLayeredWindowAttributes(IntPtr window, uint colorKey, byte alpha, uint flags);
+
+        [DllImport("kernel32.dll")]
+        public static extern uint WaitForSingleObject(IntPtr handle, uint milliseconds);
+
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
+        public static extern IntPtr GetModuleHandle(string name);
+
+        [DllImport("kernel32.dll")]
+        public static extern bool GetModuleHandleEx(uint flags, IntPtr address, out IntPtr module);
+
+        [DllImport("kernel32.dll", CharSet = CharSet.Ansi)]
+        public static extern IntPtr GetProcAddress(IntPtr module, string name);
+
+        [DllImport("kernel32.dll")]
+        public static extern bool VirtualProtect(IntPtr address, IntPtr size, uint protection, out uint oldProtection);
 
         [DllImport("user32.dll", SetLastError = true)]
         private static extern IntPtr GetWindowLongPtr(IntPtr window, int index);
