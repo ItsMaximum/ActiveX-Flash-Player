@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Chooses which games are baked into the exe. Pass a lineup when building:
+
+    msbuild swfexe.sln /p:Games=All
+
+  None           No games: opens an SWF from the command line or a file picker (default)
+  RedBall        Red Ball 1, 2, 3 and 4 Vol.1-3
+  All            Every game below
+  Trifecta       Red Ball, Red & Blue Balls and Red Ball 4 Vol.1
+  RedAndBlue     Red & Blue Balls 1-3
+
+  The SWFs aren't included, so put your own in the swfs folder.
+  To add a game, put its SWF there too and add a Game entry below.
+  Games play in the order listed. StartFrame is the frame the game starts on.
+-->
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <Games Condition="'$(Games)' == ''">None</Games>
+    <GameLineups>None, RedBall, All, Trifecta, RedAndBlue</GameLineups>
+    <!-- The name of the finished exe for each lineup. -->
+    <ExeName>ActiveX Flash Player</ExeName>
+    <ExeName Condition="'$(Games)' == 'RedBall'">Full Series</ExeName>
+    <ExeName Condition="'$(Games)' == 'All'">All Flash Games</ExeName>
+    <ExeName Condition="'$(Games)' == 'Trifecta'">Trifecta</ExeName>
+    <ExeName Condition="'$(Games)' == 'RedAndBlue'">Red &amp; Blue Balls</ExeName>
+  </PropertyGroup>
+  <ItemGroup>
+    <Game Include="Red Ball - Tournament Edition.swf" Condition="'$(Games)' == 'RedBall' Or '$(Games)' == 'All' Or '$(Games)' == 'Trifecta'">
+      <StartFrame>2</StartFrame>
+    </Game>
+    <Game Include="Red Ball 2 - Tournament Edition.swf" Condition="'$(Games)' == 'RedBall' Or '$(Games)' == 'All'">
+      <StartFrame>7</StartFrame>
+    </Game>
+    <Game Include="Red &amp; Blue Balls - Tournament Edition.swf" Condition="'$(Games)' == 'All' Or '$(Games)' == 'Trifecta' Or '$(Games)' == 'RedAndBlue'">
+      <StartFrame>7</StartFrame>
+    </Game>
+    <Game Include="Red &amp; Blue Balls 2 - Tournament Edition.swf" Condition="'$(Games)' == 'All' Or '$(Games)' == 'RedAndBlue'">
+      <StartFrame>0</StartFrame>
+    </Game>
+    <Game Include="Red &amp; Blue Balls 3 - Tournament Edition.swf" Condition="'$(Games)' == 'All' Or '$(Games)' == 'RedAndBlue'">
+      <StartFrame>0</StartFrame>
+    </Game>
+    <Game Include="Red Ball 3 - Tournament Edition.swf" Condition="'$(Games)' == 'RedBall' Or '$(Games)' == 'All'">
+      <StartFrame>3</StartFrame>
+    </Game>
+    <Game Include="Red Ball 4 Vol.1 - Tournament Edition.swf" Condition="'$(Games)' == 'RedBall' Or '$(Games)' == 'All' Or '$(Games)' == 'Trifecta'">
+      <StartFrame>9</StartFrame>
+    </Game>
+    <Game Include="Red Ball 4 Vol.2 - Tournament Edition.swf" Condition="'$(Games)' == 'RedBall' Or '$(Games)' == 'All'">
+      <StartFrame>9</StartFrame>
+    </Game>
+    <Game Include="Red Ball 4 Vol.3 - Tournament Edition.swf" Condition="'$(Games)' == 'RedBall' Or '$(Games)' == 'All'">
+      <StartFrame>9</StartFrame>
+    </Game>
+    <Game Include="Red Ball 5 - Definitive Edition.swf" Condition="'$(Games)' == 'All'">
+      <StartFrame>1</StartFrame>
+    </Game>
+  </ItemGroup>
+  <!-- Embeds the chosen games, plus a games.txt that tells the app their order and start frames. -->
+  <Target Name="EmbedGames" BeforeTargets="AssignTargetPaths">
+    <Error Condition="'@(Game)' == '' And '$(Games)' != 'None'" Text="Unknown Games value '$(Games)'. Use one of: $(GameLineups)." />
+    <ItemGroup>
+      <MissingGame Include="@(Game)" Condition="!Exists('swfs\%(Identity)')" />
+    </ItemGroup>
+    <Error Condition="'@(MissingGame)' != ''" Text="These games are missing from the swfexe\swfs folder: @(MissingGame, ', ')" />
+    <WriteLinesToFile File="$(IntermediateOutputPath)games.txt" Lines="@(Game->'%(StartFrame)|%(Identity)')" Overwrite="true" WriteOnlyWhenDifferent="true" />
+    <ItemGroup>
+      <EmbeddedResource Include="swfs\%(Game.Identity)" Condition="'@(Game)' != ''">
+        <LogicalName>swfexe.%(Game.Identity)</LogicalName>
+      </EmbeddedResource>
+      <EmbeddedResource Include="$(IntermediateOutputPath)games.txt" Condition="'@(Game)' != ''">
+        <LogicalName>swfexe.games.txt</LogicalName>
+      </EmbeddedResource>
+      <FileWrites Include="$(IntermediateOutputPath)games.txt" />
+    </ItemGroup>
+  </Target>
+</Project>

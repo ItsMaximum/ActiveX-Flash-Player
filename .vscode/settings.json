@@ -1,0 +1,4 @@
+{
+    // Load swfexe.csproj without C# Dev Kit, which doesn't support this type of project.
+    "dotnet.preferCSharpExtension": true
+}

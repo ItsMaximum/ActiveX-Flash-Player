@@ -1,0 +1,3 @@
+# Default options for command-line builds. Options given on the command line override these.
+/p:Configuration=Release
+/p:Platform=x64

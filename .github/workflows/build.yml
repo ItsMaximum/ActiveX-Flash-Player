@@ -1,0 +1,20 @@
+# Checks that the player still builds when a pull request is opened or gets new commits.
+name: Build
+
+on: pull_request
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build
+        run: |
+          $msbuild = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -find "MSBuild\**\Bin\MSBuild.exe"
+          & $msbuild swfexe.sln /t:Restore /p:RestorePackagesConfig=true
+          if ($LASTEXITCODE -eq 0) { & $msbuild swfexe.sln }
+          exit $LASTEXITCODE

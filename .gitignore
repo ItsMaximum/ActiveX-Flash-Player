@@ -1,0 +1,16 @@
+# Visual Studio's own files
+.vs/
+*.user
+
+# Build output
+bin/
+obj/
+
+# NuGet packages, which are downloaded before building
+packages/
+
+# Signing certificates, which contain a private key
+*.pfx
+
+# Games, which have to be supplied by whoever builds the player
+*.swf
