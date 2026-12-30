@@ -145,3 +145,7 @@ To make a new lineup, use a new name in the conditions and add it to `GameLineup
 2. On GitHub, go to **Actions** > **Release** > **Run workflow**.
 
 This builds the player without games and publishes it as a release, tagged with that version.
+
+## License
+
+ActiveX Flash Player is licensed under the [GNU General Public License v3.0](LICENSE). This doesn't cover the Flash plugin or any games, which aren't part of this repository.
