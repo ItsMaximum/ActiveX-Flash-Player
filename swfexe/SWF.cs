@@ -15,14 +15,15 @@ namespace swfexe
         private readonly bool baked;
         private bool loaded = false;
 
-        public int StartFrame { get; }
+        // Null if the game just starts from the beginning.
+        public int? StartFrame { get; }
 
         // These are only known after calling Load.
         public string FilePath { get; private set; }
         public Size Size { get; private set; }
 
         // A file, or the name of a game that is baked in.
-        public SWF(string name, bool baked = false, int startFrame = 0)
+        public SWF(string name, bool baked = false, int? startFrame = null)
         {
             this.name = name;
             this.baked = baked;

@@ -355,9 +355,13 @@ namespace swfexe
             flash.Dock = DockStyle.Fill;
             gameView.SetFlash(flash);
             flash.EndInit();
+            FrameLimiter.Attach(flash.GetOcx());
 
             flash.Movie = swf.FilePath;
-            flash.FrameNum = swf.StartFrame;
+            if (swf.StartFrame.HasValue)
+            {
+                flash.FrameNum = swf.StartFrame.Value; // Flash also pauses the game there
+            }
             flash.ScaleMode = 0;
         }
 
