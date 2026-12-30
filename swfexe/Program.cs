@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Runtime.InteropServices;
 using System.Windows.Forms;
 using static swfexe.WindowsApi;
 
@@ -12,10 +13,34 @@ namespace swfexe
         [STAThread]
         static void Main()
         {
+            RequestPreciseTimer();
             DisableWindowsScaling();
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             Application.Run(new Form1());
+        }
+
+        // Flash waits for each frame on the Windows timer, which only ticks about every 15.6 ms by default, so frames
+        // often start late. This asks for 1 ms until the player closes.
+        private static void RequestPreciseTimer()
+        {
+            timeBeginPeriod(1);
+
+            try
+            {
+                // Windows 11 can ignore the request while the window is minimized or covered, unless told not to.
+                PowerThrottlingState state = new PowerThrottlingState
+                {
+                    Version = PROCESS_POWER_THROTTLING_CURRENT_VERSION,
+                    ControlMask = PROCESS_POWER_THROTTLING_IGNORE_TIMER_RESOLUTION,
+                    StateMask = 0
+                };
+                SetProcessInformation(GetCurrentProcess(), ProcessPowerThrottling, ref state, Marshal.SizeOf(state));
+            }
+            catch (EntryPointNotFoundException)
+            {
+                // Before Windows 8
+            }
         }
 
         // Tells Windows the app handles display scaling itself, so games open at their real pixel size

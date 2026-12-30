@@ -23,6 +23,10 @@ namespace swfexe
         public const uint SWP_NOSIZE = 0x1, SWP_NOMOVE = 0x2, SWP_NOZORDER = 0x4, SWP_NOACTIVATE = 0x10;
         public const uint SWP_SHOWWINDOW = 0x40, SWP_HIDEWINDOW = 0x80;
 
+        // Options for SetProcessInformation
+        public const int ProcessPowerThrottling = 4;
+        public const uint PROCESS_POWER_THROTTLING_CURRENT_VERSION = 1, PROCESS_POWER_THROTTLING_IGNORE_TIMER_RESOLUTION = 0x4;
+
         [StructLayout(LayoutKind.Sequential)]
         public struct Rect
         {
@@ -49,6 +53,13 @@ namespace swfexe
             public Rect NormalPosition;
         }
 
+        // Which kinds of power saving apply to a process. The order has to match Windows' PROCESS_POWER_THROTTLING_STATE.
+        [StructLayout(LayoutKind.Sequential)]
+        public struct PowerThrottlingState
+        {
+            public uint Version, ControlMask, StateMask;
+        }
+
         public static void ChangeStyle(IntPtr window, int index, long style, bool enabled)
         {
             long current = GetWindowLongPtr(window, index).ToInt64();
@@ -60,6 +71,15 @@ namespace swfexe
             const int GWLP_HWNDPARENT = -8;
             SetWindowLongPtr(window, GWLP_HWNDPARENT, owner);
         }
+
+        [DllImport("winmm.dll")]
+        public static extern uint timeBeginPeriod(uint period);
+
+        [DllImport("kernel32.dll")]
+        public static extern IntPtr GetCurrentProcess();
+
+        [DllImport("kernel32.dll")]
+        public static extern bool SetProcessInformation(IntPtr process, int informationClass, ref PowerThrottlingState information, int size);
 
         [DllImport("user32.dll")]
         public static extern bool SetProcessDpiAwarenessContext(IntPtr value);
