@@ -58,6 +58,10 @@ To record or stream with OBS, add a Window Capture and set its capture method to
 
 [docs/scaling.md](docs/scaling.md) explains the fullscreen scaling and the `GameView` class.
 
+## How the Frame Limiter Works
+
+[docs/frame-limiter.md](docs/frame-limiter.md) explains why Flash's frames are uneven and how the player fixes that.
+
 ## Building
 
 You need:
