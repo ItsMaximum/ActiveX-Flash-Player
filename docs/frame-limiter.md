@@ -75,19 +75,19 @@ Two things keep the limiter in step with Flash:
 
 Even with the 1 ms timer, a normal wait can end about 1 ms late. `Wait` therefore splits it in two:
 
-1. It sleeps until about 2 ms before the frame, using the normal Windows function. This needs almost no CPU time.
+1. It sleeps until about 1 ms before the frame, using the normal Windows function. This needs almost no CPU time.
 2. It checks a very precise clock over and over until it is time.
 
 ```
 |------------- sleep -------------|-- check --| frame
-0                               31.3        33.3 ms
+0                               32.3        33.3 ms
 ```
 
 Flash can also end a wait early, through the handle it gives to the function. That still works, because `Wait` uses the same handle in both parts.
 
 ## Known limits
 
-- **CPU use:** checking the clock keeps one core busy for about 2 ms per frame. In short tests in the main menus, that added about 7% of one core in Red Ball (31 fps) and 15% in Red Ball 5 (60 fps).
+- **CPU use:** checking the clock keeps one core busy for roughly 1 ms per frame. In short tests, that added about 3-5% of one core in the main menu of Red Ball (31 fps) and 8-9% in a simple 60 fps animation.
 - **It can't fix lag.** If the game needs longer than a frame to do its work, the next frame is still late.
 - **The monitor still matters.** A 60 Hz monitor shows a new picture every 16.7 ms, so a frame only becomes visible with the next one.
 - **Other Flash versions** may keep the frame rate somewhere else or wait in a different way. The limiter then does nothing.

@@ -17,7 +17,7 @@ namespace swfexe
         private const uint SHORTEST_WAIT = 5; // Shorter waits aren't worth evening out
         private const double SHORTEST_FRAME = 1000.0 / 60; // Flash never runs faster than 60 fps, even if a game asks for more
         private const double TOLERANCE = 3; // How far Flash's times can be from the expected ones
-        private const double CHECK_TIME = 2; // How long before the frame to stop sleeping, since a sleep can end late
+        private const double CHECK_TIME = 1; // How long before the frame to stop sleeping, since a sleep can end late
 
         private static readonly WaitFunction wait = Wait; // Flash keeps using this, so it can't be garbage collected
         private static readonly Stopwatch clock = Stopwatch.StartNew();
