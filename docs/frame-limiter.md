@@ -38,26 +38,38 @@ Flash has no setting for this, so the player replaces the function that Flash wa
 
 This only changes the copy of Flash in the player's memory. The plugin's file and other programs that use Flash aren't affected. `Attach` runs again for every game that is opened, but it only changes the table if that hasn't been done yet.
 
-Flash also uses this function for other things. `Wait` only handles waits between 5 and 100 ms, which covers the frame rates of nearly all games, and passes the others on to Windows.
+Flash also uses this function for other things. `Wait` only handles waits that are at least 5 ms and not longer than a frame, and passes the others on to Windows.
 
 ### Finding the right time
 
-The limiter doesn't know the frame rate of the game. It only sees the times Flash asks for, which are up to about 1 ms off. `FrameSchedule` finds the regular schedule behind them.
+The limiter needs the exact time between two frames. Flash has no function for that, but it keeps the value in its memory. `GetFrameTime` reads it from there before every wait, so it also notices when a game changes its frame rate.
 
-If you draw the times Flash asks for as points on a chart, they are all close to a straight line. `FrameSchedule` fits a line through roughly the last 40 points and uses the line instead of the points. For example, at 30 fps:
+The player only knows where the Flash control is, so it follows a few addresses from there:
 
-| Frame | Flash asks for | On the line |
+```
+Flash control + 0x188  ->  player
+player        + 0xE8   ->  timing
+timing        + 0x2D0  =   frame rate, such as 30
+timing        + 0x2D8  =   time between two frames, such as 33.33 ms
+```
+
+These positions aren't documented, and `player` and `timing` are only names used in the code. They were found by searching the memory of Flash 11.5.502.149 for values that change together with the frame rate. In another version, something else could be there, so `GetFrameTime` checks that the two values belong together. If they don't, the limiter does nothing and Flash waits as usual.
+
+Flash never runs faster than 60 fps, even if a game asks for more. The limiter therefore never uses less than 16.67 ms.
+
+Each frame then starts exactly one frame time after the last one. For example, at 30 fps:
+
+| Frame | Flash asks for | The limiter uses |
 |---|---|---|
 | 1 | 33 ms | 33.3 ms |
 | 2 | 67 ms | 66.7 ms |
 | 3 | 100 ms | 100 ms |
 | 4 | 134 ms | 133.3 ms |
 
-The frames then start at the times on the line, 33.3 ms apart, and not 33 or 34.
+Two things keep the limiter in step with Flash:
 
-Every new frame corrects the line a little, so it follows Flash's own speed. The limiter can't make a game faster or slower.
-
-If Flash asks for a time that is more than 3 ms away from the line, the frame rate has changed or the game has lagged. The limiter then starts a new line from there. While it has only a few points, it stays very close to what Flash asks for.
+- Every frame moves 5% closer to the time Flash asked for, so the two can't drift apart.
+- If Flash asks for a time that is more than 3 ms away, the frame rate has changed or the game has lagged. The limiter then starts over from Flash's time.
 
 ### Waiting until exactly then
 
@@ -75,8 +87,9 @@ Flash can also end a wait early, through the handle it gives to the function. Th
 
 ## Known limits
 
-- **CPU use:** checking the clock keeps one core busy for about 2 ms per frame. In short tests, Red Ball (31 fps) went from 4% to 11% of one core, and Red Ball 5 (60 fps) from 8% to 23%.
+- **CPU use:** checking the clock keeps one core busy for about 2 ms per frame. In short tests in the main menus, that added about 7% of one core in Red Ball (31 fps) and 15% in Red Ball 5 (60 fps).
 - **It can't fix lag.** If the game needs longer than a frame to do its work, the next frame is still late.
 - **The monitor still matters.** A 60 Hz monitor shows a new picture every 16.7 ms, so a frame only becomes visible with the next one.
-- **Other Flash versions** may wait in a different way. If the limiter doesn't find `WaitForSingleObject` in the plugin, it does nothing.
+- **Other Flash versions** may keep the frame rate somewhere else or wait in a different way. The limiter then does nothing.
+- **Constant changes of the frame rate** can make a game slightly faster than in Flash on its own. Flash loses about 1.4 ms at every change, and the limiter makes up for part of that. A test file that changed its frame rate every 5 frames ran 0.7% faster. Games rarely do this.
 - **It is always on.** To turn it off, remove the call to `FrameLimiter.Attach` in `Form1.OpenSwf` and build the player again.

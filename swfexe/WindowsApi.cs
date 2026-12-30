@@ -133,6 +133,9 @@ namespace swfexe
         public static extern IntPtr GetProcAddress(IntPtr module, string name);
 
         [DllImport("kernel32.dll")]
+        public static extern bool ReadProcessMemory(IntPtr process, IntPtr address, out long value, IntPtr size, IntPtr bytesRead);
+
+        [DllImport("kernel32.dll")]
         public static extern bool VirtualProtect(IntPtr address, IntPtr size, uint protection, out uint oldProtection);
 
         [DllImport("user32.dll", SetLastError = true)]
