@@ -28,8 +28,6 @@ These are from short tests on one PC with Flash 11.5.502.149.
 - `timeBeginPeriod` makes the request. It lasts until the player closes. Since Windows 10 version 2004, it can only affect other programs that ask for a faster timer too.
 - `SetProcessInformation` keeps the request working in Windows 11 while the player is minimized or covered by other windows. Windows would ignore it then to save power.
 
-Some drivers, such as the one for the Elgato 4K60 Pro MK.2 capture card, ask for a 1 ms timer for the whole PC. This step makes no difference there.
-
 ## Step 2: the frame limiter
 
 `FrameLimiter` takes care of the rest. It does three things: it takes over Flash's waits, works out when the frames should start and waits until exactly then.
