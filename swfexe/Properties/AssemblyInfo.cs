@@ -6,7 +6,7 @@ using System.Runtime.InteropServices;
 [assembly: AssemblyProduct("ActiveX Flash Player")]
 [assembly: AssemblyCompany("Maximum")]
 [assembly: AssemblyCopyright("Copyright © 2024-2026 Maximum")]
-[assembly: AssemblyVersion("2.0.0.0")]
-[assembly: AssemblyFileVersion("2.0.0.0")]
+[assembly: AssemblyVersion("2.0.1.0")]
+[assembly: AssemblyFileVersion("2.0.1.0")]
 
 [assembly: ComVisible(false)]
